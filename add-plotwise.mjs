@@ -34,6 +34,23 @@ function plotwiseCard(inArchive) {
     },
     children:[
       k.jsx("img",{src:"/kaede.webp",width:1586,height:992,alt:"Kaede raising a glowing seedling above the fields"}),
+      k.jsxs("svg",{className:"kaede-light",viewBox:"0 0 1586 992","aria-hidden":true,focusable:false,children:[
+        ...[
+          "M827 713 Q813 626 836 562 Q876 492 1011 482",
+          "M824 627 Q821 564 782 537 L709 482",
+          "M709 482 Q820 489 831 574",
+          "M833 569 Q864 441 1011 482",
+          "M823 686 C669 665 551 612 621 536 C662 465 733 490 805 404",
+          "M842 688 C1008 647 1143 588 1056 501",
+          "M837 514 C900 396 1061 411 1210 361 Q1350 327 1480 222",
+          "M1254 420 Q1331 359 1444 342",
+          "M1420 281 Q1530 220 1545 96",
+          "M1208 868 Q1324 763 1478 790"
+        ].map((d,i)=>k.jsx("path",{d,pathLength:100,fill:"none",stroke:"#faffdb",strokeWidth:i<4?6:4,strokeLinecap:"round",style:{animationDelay:[0,.24,.46,.38,1.1,1.45,.84,1.6,1.9,2.2][i]+"s"}},i)),
+        ...[[827,705],[709,482],[1010,482],[834,564],[619,546],[1082,555],[1260,417],[1440,342],[1210,362],[1458,788]].map(([x,y],i)=>
+          k.jsx("g",{transform:"translate("+x+" "+y+")",children:k.jsx("path",{className:"kaede-glint",fill:"#fffde2",d:"M0 -34 Q3 -4 26 0 Q3 3 0 34 Q-3 4 -26 0 Q-3 -4 0 -34",style:{animationDelay:-(i*1.17)+"s"}})},'shine'+i)),
+        ...Array.from({length:22},(_,i)=>k.jsx("circle",{cx:824+Math.sin(i*2.4)*(82+i*10),cy:710-(i*71%231),r:2+i%4,fill:i%2?"#eeff91":"#fffac4",style:{animationDelay:-i*.73+"s","--drift":Math.round(Math.cos(i)*95)+"px"}},'pollen'+i))
+      ]}),
       ...Array.from({length:32},(_,i)=>k.jsx("i",{"aria-hidden":true},i)),
       k.jsx("span",{className:"tag",children:"✦ Leaf storm"})
     ]
@@ -52,6 +69,19 @@ const styles = `<style>
 @media(prefers-reduced-motion:no-preference){.kaede:after{animation:seedLight 1.7s ease-in-out infinite alternate}}
 @keyframes seedLight{from{opacity:.12}to{opacity:1}}
 .kaede:active:after{background:#cfff6622}
+.kaede-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;filter:drop-shadow(0 0 3px #dfff46) drop-shadow(0 0 7px #7eff29)}
+.kaede-light>path,.kaede-light circle,.kaede-glint{opacity:0}
+.kaede:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 14% 12% at 54% 54%,#d4ff48ab,transparent),radial-gradient(ellipse 9% 10% at 84% 36%,#bdff568f,transparent),radial-gradient(ellipse 11% 10% at 87% 81%,#cdff6299,transparent);mix-blend-mode:screen;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+.kaede:before{animation:kaedeBloom 3.8s ease-in-out infinite}
+.kaede-light>path{stroke-dasharray:26 110;animation:kaedeFlow 3.8s ease-in-out infinite}
+.kaede-light .kaede-glint{animation:kaedeStar 3.8s ease-in-out infinite}
+.kaede-light circle{animation:kaedeFloat 4.7s ease-out infinite}
+}
+@keyframes kaedeBloom{0%,100%{opacity:.08}35%{opacity:1}65%{opacity:.35}}
+@keyframes kaedeFlow{0%{stroke-dashoffset:26;opacity:0}8%,30%{opacity:1}44%,100%{stroke-dashoffset:-104;opacity:0}}
+@keyframes kaedeStar{0%,32%,100%{opacity:0;transform:scale(.1) rotate(0deg)}15%{opacity:1;transform:scale(1.25) rotate(45deg)}}
+@keyframes kaedeFloat{0%{opacity:0;transform:translate(0,0)}20%,48%{opacity:.95}90%,100%{opacity:0;transform:translate(var(--drift),-265px)}}
 </style>`
 const card = 'plotwiseCard'
 mkdirSync('plotwise-build',{recursive:true})
