@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node add-plotwise.mjs",
+  "outputDirectory": "plotwise-build"
+}
