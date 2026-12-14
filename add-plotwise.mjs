@@ -1,5 +1,5 @@
 // Vercel runs this in its disposable checkout. Keep the source portfolio intact.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 const source = readFileSync('index.html', 'utf8')
 const work = 'O3.map((y,_)=>'
 const archive = 'tk.map(n=>k.jsxs("div",{className:"archive-group"'
@@ -11,30 +11,53 @@ function plotwiseCard(inArchive) {
   const description = 'Field teams can record crop growth offline, sync visits when they reconnect, and compare plots over time.'
   const link = k.jsx("a", {className:"link-u", href:url, target:"_blank", rel:"noreferrer", children:"Explore Plotwise ↗"})
   const info = k.jsxs("div", {className:"panel__info", children:[
-    k.jsx("span",{className:"tag",style:{color:"#a9e69a"},children:"Field trials · Web & mobile"}),
+    k.jsx("span",{className:"tag",style:{color:"#a9e69a"},children:"Kaede · The Seed Guardian"}),
     k.jsx("h3",{className:"panel__title",children:"Plotwise"}),
     k.jsx("p",{children:description}),
     k.jsx("small",{children:"Next.js · TypeScript · IndexedDB · SQLite"}),
     k.jsx("div",{className:"panel__links",children:link})
   ]})
-  if (inArchive) return k.jsxs("article",{className:"archive-group",children:[
-    k.jsx("span",{className:"tag",children:"Featured project · Interactive demo"}),info
-  ]})
-  const map = k.jsxs("svg",{viewBox:"0 0 600 330",role:"img","aria-label":"Six sample plots with maize plot B-02 selected",style:{display:"block",width:"100%",maxHeight:"34vh"},children:[
-    k.jsx("rect",{width:600,height:330,rx:24,fill:"#15281e"}),
-    k.jsx("text",{x:28,y:43,fill:"#edf6df",fontSize:19,children:"HYDERABAD   /   SAMPLE FIELD TRIAL"}),
-    ...["A-01","A-02","A-03","B-01","B-02","B-03"].map((id,i)=>k.jsxs("g",{transform:"translate("+(28+i%3*185)+" "+(66+Math.floor(i/3)*105)+")",children:[
-      k.jsx("rect",{width:174,height:94,rx:9,fill:i===4?"#bfec88":"#32583f"}),
-      ...Array.from({length:10},(_,j)=>k.jsx("path",{d:"M"+(12+j*16)+" 10v74",stroke:"#102113",strokeWidth:5,opacity:.19},j)),
-      k.jsx("text",{x:87,y:55,textAnchor:"middle",fontWeight:700,fontSize:23,fill:i===4?"#132918":"#fff",children:id})
-    ]},id)),
-    k.jsx("text",{x:28,y:305,fill:"#bfec88",fontSize:20,children:"B-02    /    Maize    ·    128 cm    ·    46 of 50 plants"})
-  ]})
-  return k.jsxs("article",{className:"panel",style:{"--accent":"#a9e69a"},children:[map,info]})
+  const art = k.jsxs("button",{
+    type:"button",className:"kaede","aria-label":"Kaede · Summon a leaf storm",
+    onClick:event=>{
+      const button=event.currentTarget
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+      button.querySelectorAll("i").forEach((leaf,i)=>{
+        const angle=(i*137.5)*Math.PI/180
+        const r=button.clientWidth*(.22+(i%6)*.067)
+        leaf.animate([
+          {transform:"scale(.2)",opacity:0},
+          {opacity:1,offset:.15},
+          {transform:"translate("+Math.cos(angle)*r+"px,"+(Math.sin(angle)*r*.65-r*.36)+"px) rotate("+(i*53)+"deg)",opacity:0}
+        ],{duration:950+i*23,delay:i*9,easing:"ease-out"})
+      })
+    },
+    children:[
+      k.jsx("img",{src:"/kaede.webp",width:1586,height:992,alt:"Kaede raising a glowing seedling above the fields"}),
+      ...Array.from({length:32},(_,i)=>k.jsx("i",{"aria-hidden":true},i)),
+      k.jsx("span",{className:"tag",children:"✦ Leaf storm"})
+    ]
+  })
+  return k.jsxs("article",{className:inArchive?"archive-group":"panel",style:{"--accent":"#a9e69a"},children:[art,info]})
 }
+const styles = `<style>
+.intro__name>span{white-space:nowrap;flex:none}
+@media(min-width:761px){.intro__name{font-size:min(6.65vw,130px)}}
+@media(max-width:760px){.intro__name{font-size:min(12.5vw,86px)}}
+.kaede{position:relative;display:block;width:100%;padding:0;border:1px solid #abdf8166;border-radius:20px;overflow:hidden;cursor:pointer;background:#101a12;color:#d8ffab}
+.kaede img{display:block;width:100%;height:auto}
+.kaede span{position:absolute;bottom:5%;left:4%;padding:7px 12px;background:#0a140cec;border-radius:24px}
+.kaede i{position:absolute;left:52%;top:70%;width:3.5%;aspect-ratio:2;border-radius:100% 0;background:linear-gradient(145deg,#fffbc2,#8dda16);opacity:0;box-shadow:0 0 10px #bcff32}
+.kaede:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 52% 70%,#dfff77aa,transparent 23%);mix-blend-mode:screen;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.kaede:after{animation:seedLight 1.7s ease-in-out infinite alternate}}
+@keyframes seedLight{from{opacity:.12}to{opacity:1}}
+.kaede:active:after{background:#cfff6622}
+</style>`
 const card = 'plotwiseCard'
 mkdirSync('plotwise-build',{recursive:true})
+copyFileSync('kaede.webp','plotwise-build/kaede.webp')
 writeFileSync('plotwise-build/index.html',source
+  .replace('</head>',styles+'</head>')
   .replace('function X3(){',()=>plotwiseCard.toString()+'\nfunction X3(){')
   .replace('Scroll through four projects', 'Scroll through Plotwise and four projects')
   .replace(work,()=>card+'(false),'+work)
