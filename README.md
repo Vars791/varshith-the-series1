@@ -2,6 +2,12 @@
 
 An anime-inspired interactive developer portfolio showcasing projects, technical skills, certifications and professional experience through cinematic visuals and animations.
 
+## Featured project · Plainly AI
+
+[Launch Plainly](https://plainly-ai.pages.dev/) · [Try the code editor](https://plainly-ai.pages.dev/code-humanizer) · [Read the project walkthrough](projects/plainly-ai.md)
+
+Compare writing revisions, check SQL syntax and review individual changes across 21 code and data formats. Built with JavaScript, Cloudflare Workers AI, D1 and Firebase Authentication.
+
 ## Features
 
 - Anime-inspired portfolio design
