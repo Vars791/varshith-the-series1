@@ -57,7 +57,35 @@ function plotwiseCard(inArchive) {
   })
   return k.jsxs("article",{className:inArchive?"archive-group":"panel",style:{"--accent":"#a9e69a"},children:[art,info]})
 }
+function PlainlyCard({inArchive}) {
+  const base='https://plainly-ai.pages.dev/'
+  const links=[['Try Plainly ↗',base],['Code editor ↗',base+'code-humanizer'],['GitHub ↗','https://github.com/Vars791/varshith-the-series1/blob/main/projects/plainly-ai.md']]
+  const [code,toggle]=O.useState(false)
+  const preview=k.jsxs("button",{type:"button",className:"plainly-preview","aria-label":"Switch between Plainly writing and code examples","aria-pressed":code,onClick:()=>toggle(v=>!v),children:[
+    k.jsx("strong",{children:"Plainly AI"}),k.jsx("small",{children:code?"02 / SQL":"01 / WRITING"}),
+    k.jsx("s",{children:code?"select name from users where active=true":"We are in the process of reviewing your application."}),
+    k.jsx("b",{children:code?"SELECT name\nFROM users\nWHERE active = TRUE":"We’re reviewing your application."}),
+    k.jsx("span",{children:code?"See writing example ↗":"See SQL example ↗"})
+  ]})
+  return k.jsxs("article",{className:inArchive?"archive-group":"panel",style:{"--accent":"#91e8df"},children:[preview,k.jsxs("div",{className:"panel__info",children:[
+    k.jsx("span",{className:"tag",style:{color:"#91e8df"},children:"Developer tools · Live project"}),
+    k.jsx("h3",{className:"panel__title",children:"Plainly AI"}),
+    k.jsx("p",{children:"Compare edits to a draft, check SQL syntax and review code changes one at a time. The editor supports 21 languages and formats."}),
+    k.jsx("small",{children:"JavaScript · Workers AI · D1 · Firebase Auth"}),
+    k.jsx("div",{className:"panel__links",children:links.map(([label,href])=>k.jsx("a",{href,className:"link-u",target:"_blank",rel:"noreferrer",children:label},href))})
+  ]})]})
+}
+
 const styles = `<style>
+.plainly-preview{display:grid;width:100%;text-align:left;grid-template-columns:1fr auto;align-items:center;gap:clamp(12px,1.75vw,30px);padding:clamp(18px,2.3vw,42px);border-radius:20px;border:1px solid #83e5ee66;color:#effffe;background:radial-gradient(ellipse at 96% 0,#1d5070,transparent 70%),#091622;cursor:pointer}
+.plainly-preview:is(:hover,:focus-visible){border-color:#91e8df}
+.plainly-preview strong{font:bold 20px system-ui}
+.plainly-preview small,.plainly-preview span{font:12px monospace;color:#91e8df}
+.plainly-preview :is(s,b,span){grid-column:1/-1}
+.plainly-preview s{font:16px/1.45 system-ui;color:#bbccdf;text-decoration-color:#ff9a98}
+.plainly-preview b{font:600 clamp(18px,2vw,32px)/1.2 system-ui;white-space:pre-line;min-height:3.6em}
+.plainly-preview[aria-pressed=true] b{font-family:monospace}
+
 .intro__name>span{white-space:nowrap;flex:none}
 @media(min-width:761px){.intro__name{font-size:min(6.65vw,130px)}}
 @media(max-width:760px){.intro__name{font-size:min(12.5vw,86px)}}
@@ -88,7 +116,7 @@ mkdirSync('plotwise-build',{recursive:true})
 copyFileSync('kaede.webp','plotwise-build/kaede.webp')
 writeFileSync('plotwise-build/index.html',source
   .replace('</head>',styles+'</head>')
-  .replace('function X3(){',()=>plotwiseCard.toString()+'\nfunction X3(){')
-  .replace('Scroll through four projects', 'Scroll through Plotwise and four projects')
-  .replace(work,()=>card+'(false),'+work)
-  .replace(archive,()=>card+'(true),'+archive))
+  .replace('function X3(){',()=>PlainlyCard.toString()+'\n'+plotwiseCard.toString()+'\nfunction X3(){')
+  .replace('Scroll through four projects', 'Scroll through Plainly AI, Plotwise and four projects')
+  .replace(work,()=>'k.jsx(PlainlyCard,{inArchive:false}),'+card+'(false),'+work)
+  .replace(archive,()=>'k.jsx(PlainlyCard,{inArchive:true}),'+card+'(true),'+archive))
