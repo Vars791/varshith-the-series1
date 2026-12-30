@@ -133,12 +133,27 @@ function PlainlyCard({inArchive}) {
 }
 
 function MissionCard({kind,archive=false}){
+  O.useEffect(()=>{
+    if(!archive||kind!=='guard'||location.hash!=='#linux')return
+    const target=document.getElementById('linux')
+    let stopped=false
+    const jump=()=>{if(!stopped&&location.hash==='#linux'&&target)target.scrollIntoView({block:'start',behavior:'instant'})}
+    const stop=()=>{stopped=true}
+    const events=['wheel','keydown','touchstart','pointerdown']
+    events.forEach(name=>window.addEventListener(name,stop,{passive:true}))
+    const timers=[50,450,1200,2400].map(ms=>setTimeout(jump,ms))
+    return ()=>{timers.forEach(clearTimeout);events.forEach(name=>window.removeEventListener(name,stop))}
+  },[archive,kind])
   const git='https://github.com/Vars791/'
   const [name,hero,color,description,stack,links,action,alt]={
+    guard:['ReleaseGuard Replay','Kaito · The Release Guardian','#b3ff70','A Linux release lab that tests two CSV exporters under two open-file limits. Compare failures, check sales totals and verify which fix restores the export.','Linux · File descriptors · Regression testing',[['Open Linux lab','https://releaseguard-replay.vercel.app/']],'Cast a shield','Kaito deflecting arrows with a green shield'],
+    desk:['Job Desk','Mika · The Mission Planner','#ffae9e','Tracks job applications in a browser with optional Google Sheets sync. Move a sample role through the hiring process below.','JavaScript · Google Sheets · Apps Script',[],'Unroll the scrolls','Mika holding a fan of glowing mission scrolls'],
     retail:['RetailBench','Rei · The Market Strategist','#7cdcff','Import a retail dataset, rank products by sales and inspect the SQL behind each result. The lab includes 100 SQL exercises.','SQL · JavaScript · In-browser analytics',[['Open studio','https://retailbench.vercel.app/'],['SQL lab','https://retailbench.vercel.app/lab.html'],['GitHub',git+'RetailBench']],'Raise the market','Rei summoning crystal columns above the market'],
     alerts:['Fresher Job Alerts','Hana · The Sky Courier','#ffbe72','Filters job listings by stated pay and zero-experience eligibility. Scheduled email digests skip repeats and show the evidence behind each match.','JavaScript · Google Apps Script · Node.js',[['GitHub',git+'fresher-job-alerts'],['Filter rules',git+'fresher-job-alerts#what-reaches-the-inbox']],'Send the flock','Hana leaping across rooftops with golden paper cranes'],
     series:['Varshith — The Series','Ren · The Gatekeeper','#d4abff','This portfolio pairs projects with original artwork and pointer interactions. Explore the current build or compare the other two versions on GitHub.','React · JavaScript · Vercel',[['Live source',git+'varshith-the-series1'],['Original',git+'varshith-the-series'],['Series 2',git+'varshith-the-series2']],'Open the gates','Ren holding three luminous portals']
   }[kind]
+  const [step,nextStep]=O.useState(0)
+  const stages=['Saved','Applied','Interview','Offer']
   const ref=O.useRef(null),blocked=O.useRef(false)
   function aim(b,x,y){
     const r=b.getBoundingClientRect(),limit=v=>Math.min(1,Math.max(0,v))
@@ -153,7 +168,7 @@ function MissionCard({kind,archive=false}){
     b.querySelectorAll('i').forEach((el,j)=>{
       el.getAnimations().forEach(a=>a.cancel())
       const angle=j*2.4
-      let end=kind==='retail'?'scaleY('+(1+j%5*.7)+')':kind==='series'?'rotate(40deg) scale('+(2+j*.42)+')':'translate('+(-130+j*23)+'px,'+(-54-j%5*28)+'px) rotate('+Math.sin(angle)*35+'deg)'
+      let end=kind==='guard'?'scale('+(1+j*.25)+') rotate('+j*10+'deg)':kind==='desk'?'translate('+((j-5.5)*22)+'px,'+(-110+Math.abs(j-5.5)*12)+'px) rotate('+((j-5.5)*12)+'deg)':kind==='retail'?'scaleY('+(1+j%5*.7)+')':kind==='series'?'rotate(40deg) scale('+(2+j*.42)+')':'translate('+(-130+j*23)+'px,'+(-54-j%5*28)+'px) rotate('+Math.sin(angle)*35+'deg)'
       el.animate(reduce?[{opacity:.8},{opacity:0}]:[{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.23},{opacity:0,transform:end}],{duration:reduce?260:1100,delay:reduce?0:j*35,easing:'ease-out'})
     })
   }
@@ -192,11 +207,11 @@ function MissionCard({kind,archive=false}){
     children:[k.jsx('img',{src:'/'+kind+'.webp',alt,draggable:false,width:1200,height:750,loading:'lazy'}),
       k.jsx('span',{className:'mission-power','aria-hidden':true,children:Array.from({length:kind==='series'?6:12},(_,j)=>k.jsx('i',{style:{'--j':j}},j))}),
       k.jsx('span',{className:'mission-key',children:'Drag · '+action})]})
-  return k.jsxs('article',{className:(archive?'archive-group':'panel')+' mission-extra',style:{'--accent':color},children:[art,k.jsxs('div',{className:'panel__info',children:[
+  return k.jsxs('article',{id:archive&&kind==='guard'?'linux':undefined,className:(archive?'archive-group':'panel')+' mission-extra',style:{'--accent':color},children:[art,k.jsxs('div',{className:'panel__info',children:[
     k.jsx('span',{className:'tag',style:{color},children:hero}),
     k.jsx('h3',{className:'panel__title',children:name}),
     k.jsx('p',{children:description}),k.jsx('small',{children:stack}),
-    k.jsx('div',{className:'panel__links',children:links.map(([label,href])=>k.jsx('a',{href,target:'_blank',rel:'noreferrer',className:'link-u',children:label+' ↗'},href))})
+    kind==='desk'?k.jsxs('div',{className:'desk-demo',children:[k.jsx('span',{'aria-live':'polite',children:'Sample · Data Analyst · '+stages[step]}),k.jsx('button',{type:'button',onClick:()=>nextStep(s=>(s+1)%4),children:step===3?'Reset ↺':'Move to '+stages[step+1]+' →'})]}):k.jsx('div',{className:'panel__links',children:links.map(([label,href])=>k.jsx('a',{href,target:'_blank',rel:'noreferrer',className:'link-u',children:label+' ↗'},href))})
   ]})]})
 }
 const styles = `<style>
@@ -209,6 +224,11 @@ const styles = `<style>
 .mission-key{position:absolute;bottom:5%;left:4%;color:var(--accent);background:#060914eb;border-radius:22px;padding:8px 13px;font:600 14px system-ui}
 .mission-power{position:absolute;left:var(--aimX);top:var(--aimY);filter:drop-shadow(0 0 6px var(--accent))}
 .mission-power i{position:absolute;display:block;opacity:0;background:linear-gradient(115deg,white,var(--accent))}
+#linux{scroll-margin-top:85px}
+.guard .mission-power i{inset:-40px;width:80px;height:80px;clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%,50% 0,50% 5%,8% 28%,8% 72%,50% 95%,92% 72%,92% 28%,50% 5%)}
+.desk .mission-power i{width:20px;height:42px;border-radius:3px;border-block:4px solid #ffe3a9}
+.desk-demo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font:14px system-ui;color:#ffdbcf}
+.desk-demo button{font:600 14px system-ui;cursor:pointer;padding:10px 14px;border-radius:24px;color:#141020;background:#ffc4b1;border:0}
 .retail .mission-power i{bottom:0;left:calc((var(--j) - 5.5)*16px);width:12px;height:36px;transform-origin:bottom}
 .alerts .mission-power i{width:39px;height:31px;clip-path:polygon(0 0,46% 38%,100% 8%,60% 65%,47% 100%,38% 65%)}
 .series .mission-power i{inset:-44px;width:88px;height:88px;border:3px solid var(--accent);background:none}
@@ -264,14 +284,14 @@ const styles = `<style>
 </style>`
 const card = 'plotwiseCard'
 mkdirSync('plotwise-build',{recursive:true})
-for(const asset of ['retail','alerts','series'])copyFileSync(asset+'.webp','plotwise-build/'+asset+'.webp')
+for(const asset of ['guard','desk','retail','alerts','series'])copyFileSync(asset+'.webp','plotwise-build/'+asset+'.webp')
 copyFileSync('sumi.webp','plotwise-build/sumi.webp')
 copyFileSync('kaede.webp','plotwise-build/kaede.webp')
 writeFileSync('plotwise-build/index.html',source
   .replace('</head>',styles+'</head>')
   .replace('function X3(){',()=>MissionCard.toString()+'\n'+PlainlyCard.toString()+'\n'+plotwiseCard.toString()+'\nfunction X3(){')
-  .replace('Scroll through four projects', 'Explore eight projects')
-  .replace('four featured missions and 14 public repositories','eight featured missions and 19 public repositories')
+  .replace('Scroll through four projects', 'Explore nine projects')
+  .replace('four featured missions and 14 public repositories','nine featured missions and 19 public repositories')
   .replace('["All ",nk," public repositories"]','["All ",nk+5," public repositories"]')
-  .replace(work,()=>'k.jsx(PlainlyCard,{inArchive:false}),'+card+'(false),k.jsx(MissionCard,{kind:"retail"}),k.jsx(MissionCard,{kind:"alerts"}),'+work)
-  .replace(archive,()=>'k.jsx(PlainlyCard,{inArchive:true}),'+card+'(true),k.jsx(MissionCard,{kind:"retail",archive:true}),k.jsx(MissionCard,{kind:"alerts",archive:true}),k.jsx(MissionCard,{kind:"series",archive:true}),'+archive))
+  .replace(work,()=>'k.jsx(MissionCard,{kind:"guard"}),k.jsx(PlainlyCard,{inArchive:false}),'+card+'(false),k.jsx(MissionCard,{kind:"retail"}),k.jsx(MissionCard,{kind:"alerts"}),'+work)
+  .replace(archive,()=>'k.jsx(MissionCard,{kind:"guard",archive:true}),k.jsx(MissionCard,{kind:"desk",archive:true}),k.jsx(PlainlyCard,{inArchive:true}),'+card+'(true),k.jsx(MissionCard,{kind:"retail",archive:true}),k.jsx(MissionCard,{kind:"alerts",archive:true}),k.jsx(MissionCard,{kind:"series",archive:true}),'+archive))
