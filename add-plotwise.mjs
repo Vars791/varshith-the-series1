@@ -60,15 +60,20 @@ function plotwiseCard(inArchive) {
 function PlainlyCard({inArchive}) {
   const base='https://plainly-ai.pages.dev/'
   const links=[['Try Plainly ↗',base],['Code editor ↗',base+'code-humanizer'],['GitHub ↗','https://github.com/Vars791/varshith-the-series1/blob/main/projects/plainly-ai.md']]
-  const [code,toggle]=O.useState(false)
-  const preview=k.jsxs("button",{type:"button",className:"plainly-preview","aria-label":"Switch between Plainly writing and code examples","aria-pressed":code,onClick:()=>toggle(v=>!v),children:[
-    k.jsx("strong",{children:"Plainly AI"}),k.jsx("small",{children:code?"02 / SQL":"01 / WRITING"}),
-    k.jsx("s",{children:code?"select name from users where active=true":"We are in the process of reviewing your application."}),
-    k.jsx("b",{children:code?"SELECT name\nFROM users\nWHERE active = TRUE":"We’re reviewing your application."}),
-    k.jsx("span",{children:code?"See writing example ↗":"See SQL example ↗"})
+  const [stage,setStage]=O.useState(0)
+  const code=stage===2
+  const preview=k.jsxs("button",{type:"button",className:"plainly-preview",onClick:()=>setStage(x=>(x+1)%3),children:[
+    k.jsx("img",{src:"/sumi.webp",width:1200,height:750,alt:"Sumi drawing an arc of turquoise ink with a calligraphy brush"}),
+    k.jsx("span",{className:"sumi-ink","aria-hidden":true},stage),
+    stage!==0&&k.jsxs("span",{className:"sumi-example","aria-live":"polite",children:[
+      k.jsx("small",{children:code?"02 / SQL":"01 / WRITING"}),
+      k.jsx("s",{children:code?"select name from users where active=true":"We are in the process of reviewing your application."}),
+      k.jsx("b",{children:code?"SELECT name\nFROM users\nWHERE active = TRUE":"We’re reviewing your application."})
+    ]}),
+    k.jsx("span",{className:"sumi-toggle",children:["Try Sumi’s ink ✦","See SQL example →","Back to Sumi ↺"][stage]})
   ]})
   return k.jsxs("article",{className:inArchive?"archive-group":"panel",style:{"--accent":"#91e8df"},children:[preview,k.jsxs("div",{className:"panel__info",children:[
-    k.jsx("span",{className:"tag",style:{color:"#91e8df"},children:"Developer tools · Live project"}),
+    k.jsx("span",{className:"tag",style:{color:"#91e8df"},children:"Sumi · The Ink Weaver"}),
     k.jsx("h3",{className:"panel__title",children:"Plainly AI"}),
     k.jsx("p",{children:"Compare edits to a draft, check SQL syntax and review code changes one at a time. The editor supports 21 languages and formats."}),
     k.jsx("small",{children:"JavaScript · Workers AI · D1 · Firebase Auth"}),
@@ -77,15 +82,20 @@ function PlainlyCard({inArchive}) {
 }
 
 const styles = `<style>
-.plainly-preview{display:grid;width:100%;text-align:left;grid-template-columns:1fr auto;align-items:center;gap:clamp(12px,1.75vw,30px);padding:clamp(18px,2.3vw,42px);border-radius:20px;border:1px solid #83e5ee66;color:#effffe;background:radial-gradient(ellipse at 96% 0,#1d5070,transparent 70%),#091622;cursor:pointer}
+.plainly-preview{display:block;position:relative;overflow:hidden;width:100%;padding:0;border-radius:20px;border:1px solid #83e5ee66;color:#effffe;text-align:left;background:#091622;cursor:pointer}
+.plainly-preview img{display:block;width:100%;height:auto;aspect-ratio:1.6;object-fit:cover}
 .plainly-preview:is(:hover,:focus-visible){border-color:#91e8df}
-.plainly-preview strong{font:bold 20px system-ui}
-.plainly-preview small,.plainly-preview span{font:12px monospace;color:#91e8df}
-.plainly-preview :is(s,b,span){grid-column:1/-1}
-.plainly-preview s{font:16px/1.45 system-ui;color:#bbccdf;text-decoration-color:#ff9a98}
-.plainly-preview b{font:600 clamp(18px,2vw,32px)/1.2 system-ui;white-space:pre-line;min-height:3.6em}
-.plainly-preview[aria-pressed=true] b{font-family:monospace}
-
+.sumi-toggle{position:absolute;bottom:5%;left:4%;border-radius:24px;background:#04121bf2;color:#a9fff0;padding:7px 13px;font:600 14px system-ui}
+.sumi-example{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,1vw,16px);padding:3% 5% 14%;background:linear-gradient(90deg,#061023fa,#08172acc);color:white}
+.sumi-example small{color:#91e8df;font:12px monospace}
+.sumi-example s{font:clamp(13px,1.3vw,18px)/1.3 system-ui;color:#e1e4ee;text-decoration-color:#ff9383}
+.sumi-example b{font:600 clamp(15px,1.65vw,28px)/1.18 system-ui;white-space:pre-line}
+.sumi-ink{position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,transparent 39%,#7effff55 47%,#dcffff 50%,#3fffeaaa 51%,transparent 57%);opacity:0;z-index:2}
+@media(prefers-reduced-motion:no-preference){
+.sumi-ink{animation:inkStrike .65s ease-out}
+.plainly-preview:hover .sumi-toggle{box-shadow:0 0 22px #29fff777}
+}
+@keyframes inkStrike{0%{transform:translateX(-100%);opacity:0}35%{opacity:.9}100%{transform:translateX(100%);opacity:0}}
 .intro__name>span{white-space:nowrap;flex:none}
 @media(min-width:761px){.intro__name{font-size:min(6.65vw,130px)}}
 @media(max-width:760px){.intro__name{font-size:min(12.5vw,86px)}}
@@ -113,6 +123,7 @@ const styles = `<style>
 </style>`
 const card = 'plotwiseCard'
 mkdirSync('plotwise-build',{recursive:true})
+copyFileSync('sumi.webp','plotwise-build/sumi.webp')
 copyFileSync('kaede.webp','plotwise-build/kaede.webp')
 writeFileSync('plotwise-build/index.html',source
   .replace('</head>',styles+'</head>')
