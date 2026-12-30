@@ -62,15 +62,66 @@ function PlainlyCard({inArchive}) {
   const links=[['Try Plainly ↗',base],['Code editor ↗',base+'code-humanizer'],['GitHub ↗','https://github.com/Vars791/varshith-the-series1/blob/main/projects/plainly-ai.md']]
   const [stage,setStage]=O.useState(0)
   const code=stage===2
-  const preview=k.jsxs("button",{type:"button",className:"plainly-preview",onClick:()=>setStage(x=>(x+1)%3),children:[
-    k.jsx("img",{src:"/sumi.webp",width:1200,height:750,alt:"Sumi drawing an arc of turquoise ink with a calligraphy brush"}),
+  const drag=O.useRef(null),skip=O.useRef(false)
+  function move(e){
+    const b=e.currentTarget,d=drag.current
+    if(d && d.id!==e.pointerId)return
+    if(!d && e.pointerType!=='mouse')return
+    const r=b.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+    if(d){
+      if(!d.active && Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return
+      d.active=true
+      b.classList.add('casting')
+      const trail=b.querySelector('polyline')
+      d.points.push(Math.round(x*800)+','+Math.round(y*500))
+      if(d.points.length>60)d.points.shift()
+      trail.setAttribute('points',d.points.join(' '))
+    }
+    b.style.setProperty('--px',x*100+'%')
+    b.style.setProperty('--py',y*100+'%')
+    if(!reduced){
+      const factor=d?1:.35
+      b.style.transform='perspective(950px) translate('+((x-.5)*30*factor)+'px,'+((y-.5)*20*factor)+'px) rotateX('+((.5-y)*13*factor)+'deg) rotateY('+((x-.5)*17*factor)+'deg)'
+    }
+  }
+  function stop(e,cancel=false){
+    const b=e.currentTarget,d=drag.current
+    if(!d||d.id!==e.pointerId)return
+    drag.current=null
+    b.classList.remove('casting')
+    b.style.transform=''
+    if(b.hasPointerCapture(e.pointerId))b.releasePointerCapture(e.pointerId)
+    if(!d.active||cancel)return
+    skip.current=true
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    b.querySelector('.sumi-ink').animate([{transform:'translateX(-95%)',opacity:0},{transform:'translateX(0)',opacity:1},{transform:'translateX(95%)',opacity:0}],{duration:480,easing:'ease-out'})
+    for(let j=0;j<16;j++){
+      const spark=document.createElement('i'),a=j*2.4,r=28+j*7
+      b.append(spark)
+      spark.animate([{opacity:1},{transform:'translate('+Math.cos(a)*r+'px,'+(Math.sin(a)*r+18)+'px) rotate('+a+'rad) scale(.1)',opacity:0}],{duration:410+j*17,easing:'ease-out'}).onfinish=()=>spark.remove()
+    }
+  }
+  const preview=k.jsxs("button",{type:"button",className:"plainly-preview",
+    onPointerDown:e=>{
+      if(e.button!==0||!e.isPrimary)return
+      skip.current=false
+      const b=e.currentTarget,r=b.getBoundingClientRect()
+      drag.current={x:e.clientX,y:e.clientY,id:e.pointerId,active:false,points:[(e.clientX-r.left)*800/r.width+','+(e.clientY-r.top)*500/r.height]}
+      b.setPointerCapture(e.pointerId)
+    },
+    onPointerMove:move,onPointerUp:e=>stop(e),onPointerCancel:e=>stop(e,true),onLostPointerCapture:e=>stop(e,true),
+    onPointerLeave:e=>{if(!drag.current)e.currentTarget.style.transform=''},
+    onClick:e=>{if(e.detail&&skip.current){skip.current=false;return}setStage(x=>(x+1)%3)},children:[
+    k.jsx("img",{draggable:false,src:"/sumi.webp",width:1200,height:750,alt:"Sumi drawing an arc of turquoise ink with a calligraphy brush"}),
     k.jsx("span",{className:"sumi-ink","aria-hidden":true},stage),
     stage!==0&&k.jsxs("span",{className:"sumi-example","aria-live":"polite",children:[
       k.jsx("small",{children:code?"02 / SQL":"01 / WRITING"}),
       k.jsx("s",{children:code?"select name from users where active=true":"We are in the process of reviewing your application."}),
       k.jsx("b",{children:code?"SELECT name\nFROM users\nWHERE active = TRUE":"We’re reviewing your application."})
     ]}),
-    k.jsx("span",{className:"sumi-toggle",children:["Try Sumi’s ink ✦","See SQL example →","Back to Sumi ↺"][stage]})
+    k.jsx("svg",{viewBox:"0 0 800 500",preserveAspectRatio:"none",className:"sumi-trail","aria-hidden":true,children:k.jsx("polyline",{fill:"none",stroke:"#d9fffa",strokeWidth:6,strokeLinecap:"round",strokeLinejoin:"round"})}),
+    k.jsx("span",{className:"sumi-toggle",children:["Drag for ink · Tap for demo","See SQL example →","Back to Sumi ↺"][stage]})
   ]})
   return k.jsxs("article",{className:inArchive?"archive-group":"panel",style:{"--accent":"#91e8df"},children:[preview,k.jsxs("div",{className:"panel__info",children:[
     k.jsx("span",{className:"tag",style:{color:"#91e8df"},children:"Sumi · The Ink Weaver"}),
@@ -83,6 +134,14 @@ function PlainlyCard({inArchive}) {
 
 const styles = `<style>
 .plainly-preview{display:block;position:relative;overflow:hidden;width:100%;padding:0;border-radius:20px;border:1px solid #83e5ee66;color:#effffe;text-align:left;background:#091622;cursor:pointer}
+.plainly-preview{touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;transition:transform .32s cubic-bezier(.2,.85,.3,1.45)}
+.plainly-preview>*{pointer-events:none}
+.plainly-preview.casting{cursor:grabbing;transition:none;box-shadow:0 0 28px #39edd644}
+.sumi-trail{position:absolute;inset:0;width:100%;height:100%;opacity:0;filter:drop-shadow(0 0 6px #00fff2);transition:opacity .4s}
+.casting .sumi-trail{opacity:1;transition:none}
+.plainly-preview i,.plainly-preview.casting:after{content:"";position:absolute;top:var(--py);left:var(--px);width:12px;height:5px;border-radius:50%;background:white;box-shadow:0 0 8px cyan,0 0 18px cyan;pointer-events:none}
+.plainly-preview.casting:after{height:12px;transform:translate(-50%,-50%)}
+@media(prefers-reduced-motion:reduce){.plainly-preview,.sumi-trail{transition:none}}
 .plainly-preview img{display:block;width:100%;height:auto;aspect-ratio:1.6;object-fit:cover}
 .plainly-preview:is(:hover,:focus-visible){border-color:#91e8df}
 .sumi-toggle{position:absolute;bottom:5%;left:4%;border-radius:24px;background:#04121bf2;color:#a9fff0;padding:7px 13px;font:600 14px system-ui}
