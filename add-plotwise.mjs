@@ -132,7 +132,89 @@ function PlainlyCard({inArchive}) {
   ]})]})
 }
 
+function MissionCard({kind,archive=false}){
+  const git='https://github.com/Vars791/'
+  const [name,hero,color,description,stack,links,action,alt]={
+    retail:['RetailBench','Rei · The Market Strategist','#7cdcff','Import a retail dataset, rank products by sales and inspect the SQL behind each result. The lab includes 100 SQL exercises.','SQL · JavaScript · In-browser analytics',[['Open studio','https://retailbench.vercel.app/'],['SQL lab','https://retailbench.vercel.app/lab.html'],['GitHub',git+'RetailBench']],'Raise the market','Rei summoning crystal columns above the market'],
+    alerts:['Fresher Job Alerts','Hana · The Sky Courier','#ffbe72','Filters job listings by stated pay and zero-experience eligibility. Scheduled email digests skip repeats and show the evidence behind each match.','JavaScript · Google Apps Script · Node.js',[['GitHub',git+'fresher-job-alerts'],['Filter rules',git+'fresher-job-alerts#what-reaches-the-inbox']],'Send the flock','Hana leaping across rooftops with golden paper cranes'],
+    series:['Varshith — The Series','Ren · The Gatekeeper','#d4abff','This portfolio pairs projects with original artwork and pointer interactions. Explore the current build or compare the other two versions on GitHub.','React · JavaScript · Vercel',[['Live source',git+'varshith-the-series1'],['Original',git+'varshith-the-series'],['Series 2',git+'varshith-the-series2']],'Open the gates','Ren holding three luminous portals']
+  }[kind]
+  const ref=O.useRef(null),blocked=O.useRef(false)
+  function aim(b,x,y){
+    const r=b.getBoundingClientRect(),limit=v=>Math.min(1,Math.max(0,v))
+    const u=limit((x-r.left)/r.width),v=limit((y-r.top)/r.height)
+    b.style.setProperty('--aimX',u*100+'%')
+    b.style.setProperty('--aimY',v*100+'%')
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      b.style.transform='perspective(900px) rotateX('+(0.5-v)*13+'deg) rotateY('+(u-.5)*16+'deg)'
+  }
+  function cast(b){
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+    b.querySelectorAll('i').forEach((el,j)=>{
+      el.getAnimations().forEach(a=>a.cancel())
+      const angle=j*2.4
+      let end=kind==='retail'?'scaleY('+(1+j%5*.7)+')':kind==='series'?'rotate(40deg) scale('+(2+j*.42)+')':'translate('+(-130+j*23)+'px,'+(-54-j%5*28)+'px) rotate('+Math.sin(angle)*35+'deg)'
+      el.animate(reduce?[{opacity:.8},{opacity:0}]:[{opacity:0,transform:'scale(.1)'},{opacity:1,offset:.23},{opacity:0,transform:end}],{duration:reduce?260:1100,delay:reduce?0:j*35,easing:'ease-out'})
+    })
+  }
+  function release(e,cancel){
+    const b=e.currentTarget,d=ref.current
+    if(!d||d.id!==e.pointerId)return
+    ref.current=null
+    b.classList.remove('aiming')
+    b.style.transform=''
+    if(b.hasPointerCapture(d.id))b.releasePointerCapture(d.id)
+    if(d.moved&&!cancel){blocked.current=true;cast(b)}
+  }
+  const art=k.jsxs('button',{className:'mission-art '+kind,type:'button','aria-label':name+' · '+action,
+    onPointerDown:e=>{
+      if(e.button!==0||!e.isPrimary)return
+      blocked.current=false
+      ref.current={id:e.pointerId,x:e.clientX,y:e.clientY}
+      e.currentTarget.setPointerCapture(e.pointerId)
+      e.currentTarget.classList.add('aiming')
+      aim(e.currentTarget,e.clientX,e.clientY)
+    },
+    onPointerMove:e=>{
+      const d=ref.current
+      if(d&&d.id!==e.pointerId)return
+      if(d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>7)d.moved=true
+      if(d||e.pointerType==='mouse')aim(e.currentTarget,e.clientX,e.clientY)
+    },
+    onPointerLeave:e=>{if(!ref.current)e.currentTarget.style.transform=''},
+    onPointerUp:e=>release(e,false),onPointerCancel:e=>release(e,true),onLostPointerCapture:e=>release(e,true),
+    onClick:e=>{
+      if(e.detail&&blocked.current){blocked.current=false;return}
+      const b=e.currentTarget
+      if(!e.detail){b.style.setProperty('--aimX','50%');b.style.setProperty('--aimY','58%')}
+      cast(b)
+    },
+    children:[k.jsx('img',{src:'/'+kind+'.webp',alt,draggable:false,width:1200,height:750,loading:'lazy'}),
+      k.jsx('span',{className:'mission-power','aria-hidden':true,children:Array.from({length:kind==='series'?6:12},(_,j)=>k.jsx('i',{style:{'--j':j}},j))}),
+      k.jsx('span',{className:'mission-key',children:'Drag · '+action})]})
+  return k.jsxs('article',{className:(archive?'archive-group':'panel')+' mission-extra',style:{'--accent':color},children:[art,k.jsxs('div',{className:'panel__info',children:[
+    k.jsx('span',{className:'tag',style:{color},children:hero}),
+    k.jsx('h3',{className:'panel__title',children:name}),
+    k.jsx('p',{children:description}),k.jsx('small',{children:stack}),
+    k.jsx('div',{className:'panel__links',children:links.map(([label,href])=>k.jsx('a',{href,target:'_blank',rel:'noreferrer',className:'link-u',children:label+' ↗'},href))})
+  ]})]})
+}
 const styles = `<style>
+.mission-art{position:relative;display:block;isolation:isolate;overflow:hidden;width:100%;padding:0;border:1px solid var(--accent);border-radius:20px;background:#141426;cursor:grab;touch-action:pan-y pinch-zoom;user-select:none;transition:transform .3s ease-out;--aimX:50%;--aimY:55%}
+.mission-art.aiming{cursor:grabbing;transition:none}
+.mission-art:focus-visible{outline:3px solid white;outline-offset:4px}
+.mission-art *{pointer-events:none}
+.mission-art img{display:block;width:100%;height:auto}
+.mission-art.aiming:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--aimX) var(--aimY),white 0%,var(--accent) 1%,transparent 16%);mix-blend-mode:screen}
+.mission-key{position:absolute;bottom:5%;left:4%;color:var(--accent);background:#060914eb;border-radius:22px;padding:8px 13px;font:600 14px system-ui}
+.mission-power{position:absolute;left:var(--aimX);top:var(--aimY);filter:drop-shadow(0 0 6px var(--accent))}
+.mission-power i{position:absolute;display:block;opacity:0;background:linear-gradient(115deg,white,var(--accent))}
+.retail .mission-power i{bottom:0;left:calc((var(--j) - 5.5)*16px);width:12px;height:36px;transform-origin:bottom}
+.alerts .mission-power i{width:39px;height:31px;clip-path:polygon(0 0,46% 38%,100% 8%,60% 65%,47% 100%,38% 65%)}
+.series .mission-power i{inset:-44px;width:88px;height:88px;border:3px solid var(--accent);background:none}
+.mission-extra .panel__links{flex-wrap:wrap;gap:12px 20px}
+@media(prefers-reduced-motion:reduce){.mission-art{transition:none}}
+
 .plainly-preview{display:block;position:relative;overflow:hidden;width:100%;padding:0;border-radius:20px;border:1px solid #83e5ee66;color:#effffe;text-align:left;background:#091622;cursor:pointer}
 .plainly-preview{touch-action:pan-y pinch-zoom;user-select:none;cursor:grab;transition:transform .32s cubic-bezier(.2,.85,.3,1.45)}
 .plainly-preview>*{pointer-events:none}
@@ -182,11 +264,14 @@ const styles = `<style>
 </style>`
 const card = 'plotwiseCard'
 mkdirSync('plotwise-build',{recursive:true})
+for(const asset of ['retail','alerts','series'])copyFileSync(asset+'.webp','plotwise-build/'+asset+'.webp')
 copyFileSync('sumi.webp','plotwise-build/sumi.webp')
 copyFileSync('kaede.webp','plotwise-build/kaede.webp')
 writeFileSync('plotwise-build/index.html',source
   .replace('</head>',styles+'</head>')
-  .replace('function X3(){',()=>PlainlyCard.toString()+'\n'+plotwiseCard.toString()+'\nfunction X3(){')
-  .replace('Scroll through four projects', 'Scroll through Plainly AI, Plotwise and four projects')
-  .replace(work,()=>'k.jsx(PlainlyCard,{inArchive:false}),'+card+'(false),'+work)
-  .replace(archive,()=>'k.jsx(PlainlyCard,{inArchive:true}),'+card+'(true),'+archive))
+  .replace('function X3(){',()=>MissionCard.toString()+'\n'+PlainlyCard.toString()+'\n'+plotwiseCard.toString()+'\nfunction X3(){')
+  .replace('Scroll through four projects', 'Explore eight projects')
+  .replace('four featured missions and 14 public repositories','eight featured missions and 19 public repositories')
+  .replace('["All ",nk," public repositories"]','["All ",nk+5," public repositories"]')
+  .replace(work,()=>'k.jsx(PlainlyCard,{inArchive:false}),'+card+'(false),k.jsx(MissionCard,{kind:"retail"}),k.jsx(MissionCard,{kind:"alerts"}),'+work)
+  .replace(archive,()=>'k.jsx(PlainlyCard,{inArchive:true}),'+card+'(true),k.jsx(MissionCard,{kind:"retail",archive:true}),k.jsx(MissionCard,{kind:"alerts",archive:true}),k.jsx(MissionCard,{kind:"series",archive:true}),'+archive))
